@@ -1,0 +1,91 @@
+---
+/**
+ * CV download + contact links (spec §5.1). Only links that are filled in
+ * src/config/site.ts are shown.
+ */
+import { site } from "../config/site";
+import { t } from "../i18n/ui";
+import { url } from "../utils/url";
+
+type Link = { label: string; href: string };
+const email: string = site.links.email;
+const github: string = site.links.github;
+const linkedin: string = site.links.linkedin;
+const youtube: string = site.links.youtube;
+const secondary: Link[] = [
+  ...(email ? [{ label: t("contact.email"), href: `mailto:${email}` }] : []),
+  ...(github ? [{ label: t("contact.github"), href: github }] : []),
+  ...(linkedin ? [{ label: t("contact.linkedin"), href: linkedin }] : []),
+  ...(youtube ? [{ label: t("contact.youtube"), href: youtube }] : []),
+];
+---
+
+<ul class="flex flex-wrap items-center gap-2.5">
+  <li hidden={site.cvs.length === 0}>
+    {
+      site.cvs.length > 1 ? (
+        <details class="cv-menu group/cv relative">
+          <summary class="btn-primary cursor-pointer list-none">
+            <svg
+              viewBox="0 0 24 24"
+              class="size-4"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14" />
+            </svg>
+            {t("home.downloadCv")}
+            <span
+              class="transition-transform duration-200 group-open/cv:rotate-180"
+              aria-hidden="true"
+            >
+              ▾
+            </span>
+          </summary>
+          <ul class="absolute top-[calc(100%+8px)] left-0 z-20 grid min-w-60 gap-1.5 panel p-2 shadow-[0_16px_40px_rgba(0,0,0,0.45)]">
+            {site.cvs.map((cv) => (
+              <li>
+                <a
+                  href={url(cv.file)}
+                  download
+                  class="block rounded-md border border-border bg-surface-2 px-3.5 py-2.5 font-mono text-xs font-semibold transition-colors hover:border-accent/55 hover:text-accent"
+                >
+                  {cv.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ) : (
+        <a href={url(site.cvs[0]?.file ?? "")} download class="btn-primary">
+          <svg
+            viewBox="0 0 24 24"
+            class="size-4"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14" />
+          </svg>
+          {t("home.downloadCv")}
+        </a>
+      )
+    }
+  </li>
+  {
+    secondary.map((link) => (
+      <li>
+        <a href={link.href} class="btn-secondary">
+          {link.label}
+        </a>
+      </li>
+    ))
+  }
+</ul>

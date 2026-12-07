@@ -1,0 +1,8 @@
+dist/
+.astro/
+.lighthouseci/
+pnpm-lock.yaml
+public/
+# Author content: Prettier mangles MDX comments ({/* */}) and prose.
+src/content/**/*.md
+src/content/**/*.mdx

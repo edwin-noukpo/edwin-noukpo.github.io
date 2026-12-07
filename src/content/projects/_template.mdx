@@ -1,0 +1,124 @@
+---
+# ============================================================================
+# PROJECT TEMPLATE — copy this file, rename it (the file name becomes the
+# URL: my-robot.mdx → /projects/my-robot), then fill in the fields.
+# Files starting with "_" are ignored, so this template is never published.
+#
+# Put the images next to the file, in a folder with the same name:
+#   src/content/projects/my-robot.mdx
+#   src/content/projects/my-robot/cover.jpg
+#
+# The build FAILS if: `role` is missing, summary > 160 or objective > 300
+# characters, fewer than 2 visuals in total (cover + gallery) unless
+# confidential, a gallery image has no caption or alt, or a skill is not in
+# src/data/taxonomy.ts.
+# ============================================================================
+
+# Short, concrete title.
+title: "TODO"
+
+# Card + SEO text. 160 characters max.
+summary: "TODO"
+
+# 1–2 sentences, with numbers if possible. 300 characters max.
+objective: "TODO"
+
+# REQUIRED. Your exact role, e.g. "Embedded developer", "Team lead".
+role: "TODO"
+
+# solo | team | company | school
+context: solo
+
+# Optional: e.g. a company or "Epitech Bénin". Delete the line if not relevant.
+organization: "TODO"
+
+# YYYY-MM-DD. Remove endDate if the project is ongoing ("Present").
+startDate: 2026-01-01
+endDate: 2026-01-31
+
+# completed | in-progress
+status: completed
+
+# At least one of: robotics, embedded, electronics, software, control,
+# math-simulation
+categories: [robotics]
+
+# 1 to 8 skills, spelled exactly as in src/data/taxonomy.ts.
+skills: ["C++"]
+
+# Featured projects (3 to 5) appear on the home page, sorted by `order`.
+featured: false
+# order: 1
+
+# REQUIRED image (16:9 recommended) and its alternative text.
+cover: ./my-project/cover.jpg
+coverAlt: "TODO: describe the image for someone who cannot see it."
+
+# Optional: YouTube video ID (the 11 characters after "v=").
+# video: "dQw4w9WgXcQ"
+
+# 2 to 4 large images, each with a caption (shown) and an alt (for screen
+# readers): diagram, PCB, architecture, measurement plot, simulation.
+gallery:
+  - src: ./my-project/diagram.png
+    caption: "TODO: what the image shows and why it matters."
+    alt: "TODO: description for screen readers."
+
+# true = some visuals are hidden for confidentiality (shows a notice;
+# lifts the 2-visual minimum). Use diagrams you redraw yourself.
+confidential: false
+
+# GitHub repository, full video, report, articles.
+links:
+  - label: "Source code"
+    url: "https://github.com/TODO"
+
+# true = never published. Set to false when the project is ready.
+draft: true
+---
+
+{/* Body: keep it short and skimmable. Visuals carry the page.
+Available without import: <Gallery />, <Figure src={img} alt="…" caption="…" />,
+<Diagram svg={d} alt="…" caption="…" /> (interactive, read-only draw.io SVG;
+import it with ?raw: import d from "./my-project/diagram.svg?raw";)
+<InsideView outside={img} outsideAlt="…" inside={img2} insideAlt="…" caption="…" />
+(toggle between two views: render ↔ exploded view, photo ↔ wiring diagram)
+and <Video id="YouTubeID" title="…" poster={img} posterAlt="…" />
+(import images first: import img from "./my-project/photo.jpg";). */}
+
+## My contribution
+
+{/* 3 to 5 bullets, each starting with an action verb (Designed, Implemented,
+Derived, Built, Tuned…). Put technical keywords in **bold**. */}
+
+- **Designed** TODO
+- **Implemented** TODO
+- **Tuned** TODO
+
+{/* Secondary visuals from `gallery` (captions included). Keep it here,
+right after My contribution. */}
+
+<Gallery />
+
+## Results
+
+{/* What worked, measurable if possible. */}
+
+- TODO
+
+## Lessons learned
+
+{/* 2–3 lines: what did not work, what you would do differently. */}
+
+TODO
+
+{/* Optional long detail (derivations, architecture choices, formulas).
+Collapsed by default. Delete this block if not needed.
+Math: inline $e = mc^2$, or a centered block between $$ … $$ lines. */}
+
+<details>
+<summary>Technical deep dive</summary>
+
+TODO
+
+</details>

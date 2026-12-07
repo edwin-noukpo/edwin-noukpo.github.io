@@ -1,0 +1,75 @@
+---
+/**
+ * Project page (spec §5.3): the project itself (ProjectArticle) followed by
+ * previous / next navigation. Print version: see ProjectArticle.
+ */
+import "katex/dist/katex.min.css";
+import ProjectArticle from "../../components/projects/ProjectArticle.astro";
+import { t } from "../../i18n/ui";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getProjects, type Project } from "../../lib/content";
+import { url } from "../../utils/url";
+
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  return projects.map((project, i) => ({
+    params: { slug: project.id },
+    props: { project, previous: projects[i - 1], next: projects[i + 1] },
+  }));
+}
+
+interface Props {
+  project: Project;
+  previous: Project | undefined;
+  next: Project | undefined;
+}
+
+const { project, previous, next } = Astro.props;
+const { data } = project;
+---
+
+<BaseLayout
+  title={data.title}
+  description={data.summary}
+  image={data.cover}
+  type="article"
+>
+  <ProjectArticle project={project} />
+
+  <!-- 10. Previous / next -->
+  <nav
+    aria-label={t("project.navigation")}
+    class="mt-16 grid gap-4 border-t border-border pt-8 sm:grid-cols-2 print:hidden"
+  >
+    {
+      previous ? (
+        <a href={url(`projects/${previous.id}/`)} class="group panel-link p-4">
+          <span class="meta text-muted">← {t("project.previous")}</span>
+          <span class="mt-1 block text-base font-semibold group-hover:text-accent">
+            {previous.data.title}
+          </span>
+        </a>
+      ) : (
+        <span />
+      )
+    }
+    {
+      next && (
+        <a
+          href={url(`projects/${next.id}/`)}
+          class="group panel-link p-4 text-right"
+        >
+          <span class="meta text-muted">{t("project.next")} →</span>
+          <span class="mt-1 block text-base font-semibold group-hover:text-accent">
+            {next.data.title}
+          </span>
+        </a>
+      )
+    }
+  </nav>
+  <p class="mt-6 font-mono text-sm print:hidden">
+    <a href={url("projects/")} class="text-accent hover:underline">
+      ← {t("project.backToAll")}
+    </a>
+  </p>
+</BaseLayout>

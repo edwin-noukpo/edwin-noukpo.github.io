@@ -1,0 +1,27 @@
+---
+/**
+ * Secondary visuals of a project (spec §5.3, item 5): 2 to 4 large images,
+ * each with its caption. Placed in the MDX body with `<Gallery />` (right
+ * after "My contribution"); the project page binds it to the project's
+ * `gallery` field.
+ */
+import type { ImageMetadata } from "astro";
+import Figure from "./Figure.astro";
+
+interface Props {
+  /** Defaults to the current project's gallery, set by the project page. */
+  items?: { src: ImageMetadata; caption: string; alt: string }[];
+}
+
+const { items = Astro.locals.gallery ?? [] } = Astro.props;
+---
+
+{
+  items.length > 0 && (
+    <div class="print:grid print:grid-cols-2 print:gap-3">
+      {items.map((item) => (
+        <Figure src={item.src} alt={item.alt} caption={item.caption} />
+      ))}
+    </div>
+  )
+}

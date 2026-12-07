@@ -1,0 +1,86 @@
+---
+/**
+ * Project card (spec §6.1): dominant 16:9 visual, title, dates, role, up to
+ * 4 skill badges, discreet Team/Solo and In progress indicators.
+ * The whole card is clickable (stretched link on the title).
+ * data-filter-* attributes are read by the /projects filters.
+ */
+import { Image } from "astro:assets";
+import { t } from "../../i18n/ui";
+import type { Project } from "../../lib/content";
+import { formatRange } from "../../utils/date";
+import { url } from "../../utils/url";
+import SkillBadge from "./SkillBadge.astro";
+
+interface Props {
+  project: Project;
+  /** Heading level of the title, to keep the page outline correct. */
+  headingLevel?: "h2" | "h3";
+}
+
+const { project, headingLevel = "h2" } = Astro.props;
+const { data } = project;
+const Heading = headingLevel;
+const kind = data.context === "solo" ? "solo" : "team";
+const MAX_BADGES = 4;
+---
+
+<article
+  class="group relative flex panel-link flex-col p-3 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-accent"
+  data-reveal
+  data-filter-item
+  data-filter-category={data.categories.join(" ")}
+  data-filter-type={kind}
+  data-filter-status={data.status}
+>
+  <div class="aspect-video overflow-hidden rounded-md bg-surface-2">
+    <Image
+      src={data.cover}
+      alt={data.coverAlt}
+      widths={[400, 640, 960]}
+      sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw"
+      class="h-full w-full object-cover transition-transform duration-500 ease-out-expo group-hover:scale-[1.04]"
+    />
+  </div>
+
+  <div class="flex flex-1 flex-col px-1.5 pt-4 pb-3">
+    <p class="flex flex-wrap gap-x-2 meta">
+      <span>{formatRange(data.startDate, data.endDate)}</span>
+      <span aria-hidden="true">·</span>
+      <span>{kind === "solo" ? t("project.solo") : t("project.team")}</span>
+      {
+        data.status === "in-progress" && (
+          <>
+            <span aria-hidden="true">·</span>
+            <span class="text-accent">{t("project.inProgress")}</span>
+          </>
+        )
+      }
+    </p>
+
+    <Heading class="mt-2 text-base leading-snug">
+      <a
+        href={url(`projects/${project.id}/`)}
+        class="transition-colors group-hover:text-accent after:absolute after:inset-0 focus-visible:outline-none"
+      >
+        {data.title}
+      </a>
+    </Heading>
+
+    <p class="mt-2 line-clamp-2 text-sm leading-relaxed text-muted">
+      {data.summary}
+    </p>
+    <p class="mt-2 font-mono text-[11px] text-muted">{data.role}</p>
+
+    <ul class="mt-auto flex flex-wrap gap-1.5 pt-4 pr-6">
+      {
+        data.skills.slice(0, MAX_BADGES).map((skill) => (
+          <li>
+            <SkillBadge skill={skill} />
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+  <span class="card-arrow" aria-hidden="true">↗</span>
+</article>

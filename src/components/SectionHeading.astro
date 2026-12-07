@@ -1,0 +1,50 @@
+---
+/**
+ * Dashboard section heading: kicker + title on the left, an optional short
+ * description or "see all" link on the right.
+ */
+interface Props {
+  kicker?: string;
+  title: string;
+  description?: string;
+  link?: { href: string; label: string };
+  /** Heading level: h2 in a page, h1 when it opens the page. */
+  level?: "h1" | "h2";
+}
+
+const { kicker, title, description, link, level = "h2" } = Astro.props;
+const Heading = level;
+---
+
+<div
+  class="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between sm:gap-6"
+>
+  <div>
+    {kicker && <p class="kicker">{kicker}</p>}
+    <Heading
+      class:list={[
+        "mt-2 leading-snug",
+        level === "h1"
+          ? "text-[clamp(1.6rem,3vw,2.25rem)]"
+          : "text-[clamp(1.25rem,1.8vw,1.5rem)]",
+      ]}
+    >
+      {title}
+    </Heading>
+  </div>
+  {
+    (description || link) && (
+      <p class="max-w-md text-[13px] leading-relaxed text-muted sm:text-right">
+        {description}
+        {link && (
+          <a
+            href={link.href}
+            class="font-mono text-xs font-semibold tracking-wide text-accent uppercase hover:underline"
+          >
+            {link.label} →
+          </a>
+        )}
+      </p>
+    )
+  }
+</div>

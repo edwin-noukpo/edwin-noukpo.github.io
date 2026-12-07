@@ -1,0 +1,33 @@
+---
+/** Journal list (spec §5.4): most recent first, number, date, title, project. */
+import JournalList from "../../components/journal/JournalList.astro";
+import SectionHeading from "../../components/SectionHeading.astro";
+import { t } from "../../i18n/ui";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getNumberedJournal } from "../../lib/content";
+
+const entries = await getNumberedJournal();
+---
+
+<BaseLayout
+  title={t("journal.title")}
+  description={t("journal.description")}
+  noindex={entries.length === 0}
+>
+  <SectionHeading
+    level="h1"
+    kicker={t("journal.kicker")}
+    title={t("journal.title")}
+    description={t("journal.description")}
+  />
+
+  <div class="mt-10">
+    {
+      entries.length === 0 ? (
+        <p class="text-muted">{t("journal.none")}</p>
+      ) : (
+        <JournalList items={entries} />
+      )
+    }
+  </div>
+</BaseLayout>

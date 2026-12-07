@@ -1,0 +1,109 @@
+---
+/**
+ * Read-only interactive diagram viewer (draw.io / UML exports as SVG).
+ * Zoom (Ctrl/⌘ + wheel, pinch, buttons, double-click), pan (drag), fit,
+ * fullscreen, keyboard (+ − 0 F, arrows). Nothing can be edited.
+ *
+ * The SVG is imported as text (`?raw`), cleaned at build time and inlined
+ * (see drawio.ts). Clicking an element highlights it with its links when
+ * the export includes a copy of the diagram (draw.io's default).
+ * The frame stays light in both themes (color-scheme: light), because
+ * draw.io draws black on a transparent background and uses light-dark().
+ * Without JavaScript, and when printing, it is a plain image.
+ * Behaviour: src/scripts/diagram-viewer.ts.
+ *
+ * In MDX (no import of the component needed):
+ *   import classes from "./my-robot/uml-classes.svg?raw";
+ *   <Diagram svg={classes} alt="…" caption="…" />
+ */
+import { t } from "../../i18n/ui";
+import { cleanDiagram } from "./drawio";
+
+interface Props {
+  /** SVG source, imported with `?raw`. */
+  svg: string;
+  alt: string;
+  caption: string;
+}
+
+const { svg, alt, caption } = Astro.props;
+const { markup, width, height, graph } = await cleanDiagram(svg);
+const ratio = `${width} / ${height}`;
+const buttons = [
+  { action: "zoom-in", label: t("diagram.zoomIn"), icon: "M12 5v14M5 12h14" },
+  { action: "zoom-out", label: t("diagram.zoomOut"), icon: "M5 12h14" },
+  {
+    action: "fit",
+    label: t("diagram.fit"),
+    icon: "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5",
+  },
+  {
+    action: "fullscreen",
+    label: t("diagram.fullscreen"),
+    icon: "M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5",
+  },
+];
+---
+
+<figure class="my-8" data-diagram data-reveal>
+  <div
+    class="diagram-frame relative overflow-hidden rounded-md border border-border bg-[#fdfbf7] [color-scheme:light]"
+  >
+    <div
+      class="diagram-viewport max-h-[75dvh] min-h-64 w-full outline-offset-[-2px]"
+      style={`aspect-ratio: ${ratio};`}
+      data-diagram-viewport
+      data-diagram-graph={graph ? JSON.stringify(graph) : undefined}
+      role="img"
+      aria-label={alt}
+    >
+      <div
+        class="h-full w-full origin-top-left select-none"
+        data-diagram-content
+        set:html={markup}
+      />
+    </div>
+
+    <div
+      class="absolute top-2 right-2 flex gap-1 print:hidden"
+      data-diagram-toolbar
+      hidden
+    >
+      {
+        buttons.map((button) => (
+          <button
+            type="button"
+            data-diagram-action={button.action}
+            aria-label={button.label}
+            title={button.label}
+            class="inline-flex size-9 items-center justify-center rounded-md border border-border bg-surface/90 text-muted backdrop-blur transition-colors hover:border-accent hover:text-fg"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              class="size-4"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d={button.icon} />
+            </svg>
+          </button>
+        ))
+      }
+    </div>
+  </div>
+  <figcaption class="mt-2 text-sm text-muted">
+    {caption}
+    <span class="hidden font-mono text-xs print:hidden" data-diagram-hint>
+      · {t("diagram.hint")}
+    </span>
+  </figcaption>
+</figure>
+
+<script>
+  import { initDiagramViewers } from "../../scripts/diagram-viewer";
+  initDiagramViewers();
+</script>

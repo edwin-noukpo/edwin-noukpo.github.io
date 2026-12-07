@@ -1,0 +1,28 @@
+---
+/** Not found (spec §5.7): sober, with links to the home page and projects. */
+import SectionHeading from "../components/SectionHeading.astro";
+import { t } from "../i18n/ui";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { url } from "../utils/url";
+---
+
+<BaseLayout title={t("notFound.title")} noindex>
+  <section class="max-w-2xl panel p-5 sm:p-8">
+    <SectionHeading level="h1" kicker="404" title={t("notFound.title")} />
+    <p class="text-muted">{t("notFound.text")}</p>
+    <ul
+      class="mt-6 flex flex-wrap gap-x-6 gap-y-2 font-mono text-xs font-semibold tracking-wide uppercase"
+    >
+      <li>
+        <a href={url()} class="text-accent hover:underline">
+          ← {t("notFound.home")}
+        </a>
+      </li>
+      <li>
+        <a href={url("projects/")} class="text-accent hover:underline">
+          {t("home.seeAllProjects")} →
+        </a>
+      </li>
+    </ul>
+  </section>
+</BaseLayout>

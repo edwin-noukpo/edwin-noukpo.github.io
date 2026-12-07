@@ -1,0 +1,5 @@
+peerDependencyRules:
+  allowedVersions:
+    # eslint-plugin-jsx-a11y 6.10.2 (latest) has not updated its peer range yet,
+    # but works with ESLint 10 (eslint-plugin-astro 3 requires ESLint >= 10).
+    eslint-plugin-jsx-a11y>eslint: "10"

@@ -1,0 +1,170 @@
+---
+/**
+ * About (spec §5.5): photo, short bio, fields, skills grouped by category
+ * (no level bars), short background, contact.
+ * Skills are derived from published projects: only skills actually used
+ * are listed, so nothing is claimed without a project behind it.
+ */
+import { Image } from "astro:assets";
+import ContactLinks from "../../components/ContactLinks.astro";
+import ExperienceItem from "../../components/experience/ExperienceItem.astro";
+import SkillBadge from "../../components/projects/SkillBadge.astro";
+import SectionHeading from "../../components/SectionHeading.astro";
+import { profile } from "../../data/profile";
+import { skillGroupColors, skillGroups, type Skill } from "../../data/taxonomy";
+import { t } from "../../i18n/ui";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import {
+  getExperience,
+  getProjects,
+  getPublishedProjectIds,
+} from "../../lib/content";
+import { url } from "../../utils/url";
+
+const projects = await getProjects();
+const used = new Set<Skill>(projects.flatMap((p) => p.data.skills));
+const groups = Object.entries(skillGroups)
+  .map(([name, list]) => ({
+    name,
+    skills: (list as readonly Skill[]).filter((s) => used.has(s)),
+    color: skillGroupColors[name as keyof typeof skillGroups],
+  }))
+  .filter((group) => group.skills.length > 0);
+
+const internships = (await getExperience()).filter(
+  (e) => e.data.type === "internship",
+);
+const publishedProjects = await getPublishedProjectIds();
+---
+
+<BaseLayout title={t("about.title")} description={t("about.description")}>
+  <!-- Profile panel: bio + photo -->
+  <section
+    class="flex flex-col-reverse gap-6 panel p-5 sm:flex-row sm:items-start sm:justify-between sm:gap-10 sm:p-8"
+  >
+    <div class="max-w-3xl min-w-0">
+      <SectionHeading
+        level="h1"
+        kicker={t("about.kicker")}
+        title={t("about.title")}
+      />
+      {
+        profile.bio.length > 0 && (
+          <div class="prose text-[15px]">
+            {profile.bio.map((paragraph) => (
+              <p>{paragraph}</p>
+            ))}
+          </div>
+        )
+      }
+      <ul class="mt-6 flex flex-wrap gap-2">
+        {
+          profile.domains.map((domain) => (
+            <li class="tag" style="--tag: var(--c-accent)">
+              {domain}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    {
+      profile.photo && (
+        <div class="w-28 shrink-0 sm:w-52">
+          <div class="overflow-hidden rounded-full border-2 border-accent bg-surface-2 p-1 shadow-[0_0_28px_color-mix(in_oklab,var(--c-accent)_35%,transparent)]">
+            <Image
+              src={profile.photo}
+              alt={profile.photoAlt}
+              widths={[224, 416]}
+              sizes="(min-width: 640px) 208px, 112px"
+              class="aspect-square h-auto w-full rounded-full object-cover object-[50%_25%]"
+            />
+          </div>
+        </div>
+      )
+    }
+  </section>
+
+  <!-- Skills, grouped and coloured by family -->
+  <section class="mt-14" data-reveal>
+    <SectionHeading
+      kicker={t("about.kicker.skills")}
+      title={t("about.skills")}
+    />
+    {
+      groups.length === 0 ? (
+        <p class="text-muted">{t("about.skillsEmpty")}</p>
+      ) : (
+        <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {groups.map((group) => (
+            <li class="panel p-4">
+              <p
+                class="font-mono text-[11px] font-semibold tracking-[0.08em] uppercase"
+                style={`color: ${group.color}`}
+              >
+                {group.name}
+              </p>
+              <ul class="mt-3 flex flex-wrap gap-1.5">
+                {group.skills.map((skill) => (
+                  <li>
+                    <SkillBadge skill={skill} />
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </section>
+
+  <!-- Education (hidden while empty) -->
+  <section class="mt-14" data-reveal hidden={profile.education.length === 0}>
+    <SectionHeading
+      kicker={t("about.kicker.education")}
+      title={t("about.education")}
+    />
+    <ul class="grid gap-4 md:grid-cols-2">
+      {
+        profile.education.map((item) => (
+          <li class="panel p-5">
+            <p class="meta text-muted">{item.period}</p>
+            <h3 class="mt-2 text-base leading-snug">{item.title}</h3>
+            <p class="mt-1 text-sm text-muted">{item.school}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <!-- Internships -->
+  <section class="mt-14" data-reveal>
+    <SectionHeading
+      kicker={t("home.kicker.experience")}
+      title={t("about.experience")}
+      link={{ href: url("experience/"), label: t("home.seeAllExperience") }}
+    />
+    {
+      internships.length > 0 && (
+        <ul class="grid gap-4 md:grid-cols-2">
+          {internships.map((item) => (
+            <ExperienceItem
+              item={item}
+              publishedProjects={publishedProjects}
+              compact
+              headingLevel="h3"
+            />
+          ))}
+        </ul>
+      )
+    }
+  </section>
+
+  <!-- Contact -->
+  <section class="mt-14 panel p-5 sm:p-8" data-reveal>
+    <SectionHeading
+      kicker={t("about.kicker.contact")}
+      title={t("about.contact")}
+    />
+    <ContactLinks />
+  </section>
+</BaseLayout>

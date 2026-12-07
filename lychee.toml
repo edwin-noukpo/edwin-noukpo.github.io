@@ -1,0 +1,11 @@
+# Link checker configuration (https://lychee.cli.rs)
+no_progress = true
+max_retries = 3
+timeout = 20
+# 429 = rate-limited by the remote host, not a broken link.
+accept = ["200..=299", "429"]
+exclude = [
+  # LinkedIn blocks automated requests (HTTP 999).
+  "^https?://([a-z]+\\.)?linkedin\\.com",
+  "^mailto:",
+]

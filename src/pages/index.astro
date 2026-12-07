@@ -1,0 +1,194 @@
+---
+/**
+ * Home page (spec §5.1), "engineering dashboard" layout: a profile panel
+ * (name, domains, tagline, CV menu, contact), a row of figures computed
+ * from the content, then featured projects, experience and journal.
+ * On mobile the profile stays compact so the first featured project is
+ * reached within one screen (spec §14).
+ */
+import { Image } from "astro:assets";
+import ContactLinks from "../components/ContactLinks.astro";
+import ExperienceItem from "../components/experience/ExperienceItem.astro";
+import JournalList from "../components/journal/JournalList.astro";
+import ProjectCard from "../components/projects/ProjectCard.astro";
+import SectionHeading from "../components/SectionHeading.astro";
+import { site } from "../config/site";
+import { profile } from "../data/profile";
+import { t } from "../i18n/ui";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { checkProfile } from "../lib/checks";
+import {
+  getExperience,
+  getFeaturedProjects,
+  getNumberedJournal,
+  getProjects,
+  getPublishedProjectIds,
+} from "../lib/content";
+import { url } from "../utils/url";
+
+checkProfile();
+
+const featured = await getFeaturedProjects();
+const latestJournal = (await getNumberedJournal()).slice(0, 3);
+const recentExperience = (await getExperience()).slice(0, 3);
+const publishedProjects = await getPublishedProjectIds();
+
+// Figures derived from the content itself (nothing typed by hand).
+const allProjects = await getProjects();
+const allExperience = await getExperience();
+const allJournal = await getNumberedJournal();
+const stats = [
+  { label: t("stats.projects"), value: allProjects.length, color: "#7ab0ff" },
+  {
+    label: t("stats.skills"),
+    value: new Set(allProjects.flatMap((p) => p.data.skills)).size,
+    color: "#4fd1c5",
+  },
+  {
+    label: t("stats.experience"),
+    value: allExperience.length,
+    color: "#b39dff",
+  },
+  { label: t("stats.journal"), value: allJournal.length, color: "#fbbf24" },
+].filter((stat) => stat.value > 0);
+---
+
+<BaseLayout>
+  <!-- Profile panel -->
+  <section
+    class="relative flex flex-col-reverse gap-6 panel p-5 sm:flex-row sm:items-center sm:justify-between sm:gap-10 sm:p-8"
+  >
+    <div class="max-w-3xl min-w-0">
+      <p class="intro kicker" style="--intro-index: 0">{site.title}</p>
+      <h1
+        class="intro mt-3 text-[clamp(1.75rem,3vw,2.4rem)] leading-tight"
+        style="--intro-index: 1"
+      >
+        {site.name}
+      </h1>
+      <p
+        class="intro mt-2 font-mono text-[11px] leading-relaxed tracking-[0.06em] text-muted uppercase"
+        style="--intro-index: 1"
+      >
+        {
+          profile.domains.map((domain, i) => (
+            <>
+              {i > 0 && (
+                <span class="text-accent" aria-hidden="true">
+                  {" "}
+                  ·{" "}
+                </span>
+              )}
+              {domain}
+            </>
+          ))
+        }
+      </p>
+      {
+        site.tagline && (
+          <p
+            class="intro mt-4 max-w-2xl leading-relaxed text-muted"
+            style="--intro-index: 2"
+          >
+            {site.tagline}
+          </p>
+        )
+      }
+      <div class="intro mt-6" style="--intro-index: 3">
+        <ContactLinks />
+      </div>
+    </div>
+    {
+      profile.photo && (
+        <div class="w-28 shrink-0 sm:w-44 lg:w-52">
+          <div class="overflow-hidden rounded-full border-2 border-accent bg-surface-2 p-1 shadow-[0_0_28px_color-mix(in_oklab,var(--c-accent)_35%,transparent)]">
+            <Image
+              src={profile.photo}
+              alt={profile.photoAlt}
+              widths={[224, 352, 416]}
+              sizes="(min-width: 1024px) 208px, (min-width: 640px) 176px, 112px"
+              loading="eager"
+              class="aspect-square h-auto w-full rounded-full object-cover object-[50%_25%]"
+            />
+          </div>
+        </div>
+      )
+    }
+  </section>
+
+  <!-- Figures computed from the content -->
+  {
+    stats.length > 0 && (
+      <ul class="mt-4 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        {stats.map((stat) => (
+          <li class="flex panel-link flex-col gap-1 p-4">
+            <span class="font-mono text-[10px] font-semibold tracking-[0.06em] text-muted uppercase">
+              {stat.label}
+            </span>
+            <strong
+              class="font-mono text-2xl leading-tight"
+              style={`color: ${stat.color}`}
+            >
+              {stat.value}
+            </strong>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+
+  <!-- Featured projects, sorted by `order` (not by date) -->
+  <section class="mt-14 sm:mt-18">
+    <SectionHeading
+      kicker={t("home.kicker.work")}
+      title={t("home.featured")}
+      link={{ href: url("projects/"), label: t("home.seeAllProjects") }}
+    />
+    {
+      featured.length > 0 && (
+        <div class="grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+          {featured.map((project) => (
+            <ProjectCard project={project} headingLevel="h3" />
+          ))}
+        </div>
+      )
+    }
+  </section>
+
+  <!-- Recent experience -->
+  {
+    recentExperience.length > 0 && (
+      <section class="mt-14 sm:mt-18">
+        <SectionHeading
+          kicker={t("home.kicker.experience")}
+          title={t("home.recentExperience")}
+          link={{ href: url("experience/"), label: t("home.seeAllExperience") }}
+        />
+        <ul class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {recentExperience.map((item) => (
+            <ExperienceItem
+              item={item}
+              publishedProjects={publishedProjects}
+              compact
+              headingLevel="h3"
+            />
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  <!-- Latest journal entries -->
+  {
+    latestJournal.length > 0 && (
+      <section class="mt-14 sm:mt-18">
+        <SectionHeading
+          kicker={t("home.kicker.journal")}
+          title={t("home.latestJournal")}
+          link={{ href: url("journal/"), label: t("home.seeAllJournal") }}
+        />
+        <JournalList items={latestJournal} headingLevel="h3" />
+      </section>
+    )
+  }
+</BaseLayout>

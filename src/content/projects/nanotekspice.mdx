@@ -1,0 +1,59 @@
+---
+# TODO — the diagrams are Diren's real NANOTEKSPICE.drawio (re-export with
+# `pnpm diagrams`). Every text, date, role and figure below is a TODO to
+# fill in with real facts. `draft: true`: never published until then.
+title: "NanoTekSpice"
+summary: "TODO: one sentence (160 characters max)."
+objective: "TODO: what the project had to achieve (300 characters max)."
+role: "TODO: your role"
+context: school
+organization: "Epitech Bénin"
+startDate: 2025-01-01 # TODO: real start date
+status: completed
+categories: [software, electronics]
+skills: ["C++"]
+featured: false
+cover: ./_placeholders/cover.svg
+coverAlt: "TODO: placeholder, replace with a screenshot of the simulator."
+gallery:
+  - src: ./_placeholders/diagram.svg
+    caption: "TODO: replace with a screenshot of a simulation run."
+    alt: "TODO: placeholder image."
+draft: true
+---
+import architecture from "./nanotekspice/nanotekspice.svg?raw";
+import parameters from "./nanotekspice/parameters-parsing.svg?raw";
+import fileParsing from "./nanotekspice/file-parsing.svg?raw";
+import execution from "./nanotekspice/input-parsing-and-execution.svg?raw";
+import factory from "./nanotekspice/component-factory-and-graph.svg?raw";
+
+## My contribution
+
+- TODO: start each line with an action verb (Designed, Implemented, Built…), technical keywords in **bold**.
+
+Click a class to highlight it with its links; Ctrl + scroll or pinch to zoom.
+
+<Diagram svg={architecture} alt="UML class diagram of NanoTekSpice: components, factory, circuit and parsers." caption="Overall architecture (UML class diagram)." />
+
+<Gallery />
+
+## Results
+
+- TODO
+
+## Lessons learned
+
+TODO
+
+<details>
+<summary>Technical deep dive</summary>
+
+<Diagram svg={parameters} alt="Flow of command-line parameter parsing." caption="Command-line parameters parsing." />
+
+<Diagram svg={fileParsing} alt="Flow of .nts file parsing." caption=".nts file parsing." />
+
+<Diagram svg={execution} alt="Flow of input parsing and execution in the shell." caption="Input parsing and execution." />
+
+<Diagram svg={factory} alt="Component factory and circuit graph." caption="Component factory and graph." />
+
+</details>

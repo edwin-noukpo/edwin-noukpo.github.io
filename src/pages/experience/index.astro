@@ -1,0 +1,72 @@
+---
+/**
+ * Experience (spec §5.6): internships, hackathons, competitions, events.
+ * Not in the main navigation (linked from About, home and project pages).
+ * Same filter behaviour as /projects (URL state, visible without JS).
+ */
+import ExperienceItem from "../../components/experience/ExperienceItem.astro";
+import SectionHeading from "../../components/SectionHeading.astro";
+import FilterForm, {
+  type FilterGroup,
+} from "../../components/FilterForm.astro";
+import { experienceTypeLabels } from "../../data/taxonomy";
+import { t } from "../../i18n/ui";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getExperience, getPublishedProjectIds } from "../../lib/content";
+
+const entries = await getExperience();
+const publishedProjects = await getPublishedProjectIds();
+
+// Only offer the types that are actually present.
+const presentTypes = new Set(entries.map((e) => e.data.type));
+const groups: FilterGroup[] = [
+  {
+    name: "type",
+    legend: t("experience.filter.type"),
+    options: Object.entries(experienceTypeLabels)
+      .filter(([value]) => presentTypes.has(value as never))
+      .map(([value, label]) => ({ value, label })),
+  },
+];
+---
+
+<BaseLayout
+  title={t("experience.title")}
+  description={t("experience.description")}
+>
+  <SectionHeading
+    level="h1"
+    kicker={t("experience.kicker")}
+    title={t("experience.title")}
+    description={t("experience.description")}
+  />
+
+  {
+    entries.length === 0 ? (
+      <p class="mt-8 text-muted">{t("experience.none")}</p>
+    ) : (
+      <>
+        <FilterForm
+          label={t("experience.filters")}
+          groups={groups}
+          total={entries.length}
+          countOne={t("experience.count.one")}
+          countOther={t("experience.count.other")}
+        />
+        <ul class="mt-8 grid gap-4 md:grid-cols-2">
+          {entries.map((item) => (
+            <ExperienceItem item={item} publishedProjects={publishedProjects} />
+          ))}
+        </ul>
+        <p class="mt-8 text-muted" data-empty hidden>
+          {t("experience.empty")}
+        </p>
+      </>
+    )
+  }
+</BaseLayout>
+
+<script>
+  import { initFilters } from "../../scripts/filters";
+  initFilters();
+</script>

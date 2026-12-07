@@ -1,0 +1,243 @@
+---
+/**
+ * Body of a project page (spec §5.3), shared by /projects/[slug] and /print.
+ * Order: 1 header · 2 main visual · 3 objective · 4 contribution ·
+ * 5 gallery · 6 results · 7 lessons learned · 8 deep dive (4–8 come from
+ * the MDX body, see _template.mdx) · 9 links.
+ *
+ * Print (spec §9): one project per A4 page, with a header bearing the name,
+ * compact visuals, no deep dive, related experience or progress log, and
+ * link URLs written out.
+ */
+import { Image } from "astro:assets";
+import { render } from "astro:content";
+import ExperienceItem from "../experience/ExperienceItem.astro";
+import JournalList from "../journal/JournalList.astro";
+import { site } from "../../config/site";
+import { categories } from "../../data/taxonomy";
+import { t, type UIKey } from "../../i18n/ui";
+import {
+  getExperienceForProject,
+  getNumberedJournal,
+  getPublishedProjectIds,
+  type Project,
+} from "../../lib/content";
+import { formatRange } from "../../utils/date";
+import Diagram from "./Diagram.astro";
+import Figure from "./Figure.astro";
+import Gallery from "./Gallery.astro";
+import InsideView from "./InsideView.astro";
+import Nothing from "./Nothing.astro";
+import SkillBadge from "./SkillBadge.astro";
+import Video from "./Video.astro";
+
+interface Props {
+  project: Project;
+  /**
+   * true (project page): the gallery goes where the author wrote
+   * <Gallery /> in the MDX. false (/print, several projects rendered at
+   * once): the gallery is rendered after the body, as a compact grid.
+   */
+  inlineGallery?: boolean;
+  /** Heading level of the title: h1 on its own page, h2 inside /print. */
+  headingLevel?: "h1" | "h2";
+}
+
+const { project, inlineGallery = true, headingLevel = "h1" } = Astro.props;
+const { data } = project;
+const Title = headingLevel;
+const { Content } = await render(project);
+
+const galleryInBody = /^<Gallery\b/m.test(project.body ?? "");
+// <Gallery /> in the body reads the project's gallery from here (only safe
+// when a single project is rendered on the page).
+if (inlineGallery) Astro.locals.gallery = data.gallery;
+const showGalleryAfter = !inlineGallery || !galleryInBody;
+
+const progressLog = (await getNumberedJournal()).filter(
+  ({ entry }) => entry.data.project?.id === project.id,
+);
+const relatedExperience = await getExperienceForProject(project.id);
+const publishedProjects = await getPublishedProjectIds();
+const contextKey = `project.context.${data.context}` as UIKey;
+
+const links = [
+  ...(data.video
+    ? [
+        {
+          label: t("video.watchOnYouTube"),
+          url: `https://www.youtube.com/watch?v=${data.video}`,
+        },
+      ]
+    : []),
+  ...(data.links ?? []),
+];
+---
+
+<article class="project-article">
+  <!-- Print only: name on every printed page -->
+  <p
+    class="mb-4 hidden justify-between border-b border-border pb-1 font-mono text-[8pt] text-muted print:flex"
+  >
+    <span>{site.name} — {site.title}</span>
+    <span>{t("print.page")}</span>
+  </p>
+
+  <!-- 1. Header -->
+  <header class="panel p-5 sm:p-8 print:border-0 print:p-0">
+    <p class="kicker">
+      {data.categories.map((c) => categories[c]).join(" · ")}
+    </p>
+    <Title
+      class="mt-3 max-w-4xl text-[clamp(1.6rem,3vw,2.4rem)] leading-tight print:text-[22pt]"
+    >
+      {data.title}
+    </Title>
+
+    <dl
+      class="mt-6 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-[auto_1fr] print:mt-3 print:grid-cols-[auto_1fr]"
+    >
+      <dt class="meta text-muted sm:pt-0.5">
+        {t("project.role")}
+      </dt>
+      <dd class="font-semibold">{data.role}</dd>
+      <dt class="mt-2 meta text-muted sm:mt-0 sm:pt-0.5 print:mt-0">
+        {t("project.context")}
+      </dt>
+      <dd>
+        {t(contextKey)}
+        {data.organization && <> · {data.organization}</>}
+        {" · "}
+        {formatRange(data.startDate, data.endDate)}
+        {
+          data.status === "in-progress" && (
+            <>
+              {" · "}
+              <span class="text-seal">{t("project.inProgress")}</span>
+            </>
+          )
+        }
+      </dd>
+    </dl>
+
+    <ul class="mt-5 flex flex-wrap gap-1.5 print:mt-3">
+      {
+        data.skills.map((skill) => (
+          <li>
+            <SkillBadge skill={skill} />
+          </li>
+        ))
+      }
+    </ul>
+
+    {
+      data.confidential && (
+        <p class="mt-6 border-l-2 border-copper pl-3 text-sm text-muted print:mt-3">
+          {t("project.confidential")}
+        </p>
+      )
+    }
+  </header>
+
+  <!-- 2. Main visual: video if available, otherwise the cover -->
+  <div class="mt-4 print:mt-4">
+    {
+      data.video ? (
+        <Video
+          id={data.video}
+          title={data.title}
+          poster={data.cover}
+          posterAlt={data.coverAlt}
+          eager
+        />
+      ) : (
+        <div class="overflow-hidden panel p-1.5 print:mx-auto print:w-fit print:border-0 print:p-0">
+          <Image
+            src={data.cover}
+            alt={data.coverAlt}
+            widths={[480, 800, 1200, 1600]}
+            sizes="(min-width: 1152px) 1104px, 100vw"
+            loading="eager"
+            fetchpriority="high"
+            class="h-auto w-full rounded-md print:max-h-[70mm] print:w-auto"
+          />
+        </div>
+      )
+    }
+  </div>
+
+  <!-- 3. Objective -->
+  <section class="prose mt-12 print:mt-4">
+    <h2>{t("project.objective")}</h2>
+    <p class="text-lg print:text-[10pt]">{data.objective}</p>
+  </section>
+
+  <!-- 4–8. Contribution, gallery, results, lessons, deep dive (MDX body) -->
+  <div class="prose">
+    <Content
+      components={{
+        Diagram,
+        Figure,
+        InsideView,
+        Video,
+        Gallery: inlineGallery ? Gallery : Nothing,
+      }}
+    />
+  </div>
+  {
+    showGalleryAfter && data.gallery.length > 0 && (
+      <div class="project-gallery">
+        <Gallery items={data.gallery} />
+      </div>
+    )
+  }
+
+  <!-- 9. Links (URLs written out in print) -->
+  {
+    links.length > 0 && (
+      <section class="prose print-links">
+        <h2>{t("project.links")}</h2>
+        <ul>
+          {links.map((link) => (
+            <li>
+              <a href={link.url}>{link.label}</a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  {
+    relatedExperience.length > 0 && (
+      <section class="mt-12 print:hidden">
+        <h2 class="text-xl">{t("experience.related")}</h2>
+        <ul class="mt-4 grid gap-4 md:grid-cols-2">
+          {relatedExperience.map((item) => (
+            <ExperienceItem
+              item={item}
+              publishedProjects={publishedProjects}
+              compact
+              headingLevel="h3"
+            />
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  {
+    progressLog.length > 0 && (
+      <section class="mt-12 print:hidden">
+        <h2 class="text-xl">{t("journal.progressLog")}</h2>
+        <div class="mt-4">
+          <JournalList
+            items={progressLog}
+            showProject={false}
+            headingLevel="h3"
+          />
+        </div>
+      </section>
+    )
+  }
+</article>

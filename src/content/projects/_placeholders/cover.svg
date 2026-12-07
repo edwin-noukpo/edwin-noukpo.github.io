@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <rect width="1600" height="900" fill="#d9d9d9"/>
+  <path d="M0 0L1600 900M1600 0L0 900" stroke="#bdbdbd" stroke-width="4"/>
+  <rect x="440" y="360" width="720" height="180" fill="#d9d9d9"/>
+  <text x="800" y="440" font-family="monospace" font-size="56" text-anchor="middle" fill="#555">PLACEHOLDER</text>
+  <text x="800" y="500" font-family="monospace" font-size="30" text-anchor="middle" fill="#555">Cover — 16:9 · replace me</text>
+</svg>

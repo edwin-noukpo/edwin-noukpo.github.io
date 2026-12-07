@@ -1,0 +1,79 @@
+---
+import { site } from "../config/site";
+import { t } from "../i18n/ui";
+
+const year = new Date().getFullYear();
+---
+
+<footer class="mt-24 px-3 pb-6 text-muted sm:px-4 print:hidden">
+  <div
+    class="mx-auto flex max-w-6xl flex-col gap-3 panel px-5 py-4 font-mono text-[11px] tracking-wide uppercase sm:flex-row sm:items-center sm:justify-between"
+  >
+    <p>
+      &copy; {year}
+      {site.name}
+    </p>
+    <ul class="flex gap-4">
+      {
+        site.links.github && (
+          <li>
+            <a
+              href={site.links.github}
+              class="transition-colors hover:text-accent"
+            >
+              GitHub
+            </a>
+          </li>
+        )
+      }
+      {
+        site.links.linkedin && (
+          <li>
+            <a
+              href={site.links.linkedin}
+              class="transition-colors hover:text-accent"
+            >
+              LinkedIn
+            </a>
+          </li>
+        )
+      }
+      {
+        site.links.youtube && (
+          <li>
+            <a
+              href={site.links.youtube}
+              class="transition-colors hover:text-accent"
+            >
+              YouTube
+            </a>
+          </li>
+        )
+      }
+      {
+        site.links.email && (
+          <li>
+            <a
+              href={`mailto:${site.links.email}`}
+              class="transition-colors hover:text-accent"
+            >
+              Email
+            </a>
+          </li>
+        )
+      }
+      {
+        site.links.source && (
+          <li>
+            <a
+              href={site.links.source}
+              class="transition-colors hover:text-accent"
+            >
+              {t("footer.source")}
+            </a>
+          </li>
+        )
+      }
+    </ul>
+  </div>
+</footer>

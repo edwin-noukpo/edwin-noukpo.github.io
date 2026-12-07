@@ -1,0 +1,93 @@
+---
+/**
+ * YouTube "facade" (spec §6.4): shows a poster and a play button; the
+ * privacy-friendly iframe (youtube-nocookie.com) is only loaded on click.
+ * Without JavaScript, the link opens the video on YouTube.
+ *
+ * The poster is a local image (the project cover by default), so no
+ * request reaches YouTube before the visitor clicks.
+ *
+ * Print (spec §9): the poster stays, the play button is hidden and a QR code
+ * to the video is shown below, generated at build time.
+ */
+import type { ImageMetadata } from "astro";
+import { Image } from "astro:assets";
+import { t } from "../../i18n/ui";
+import { qrSvg } from "../../lib/qr";
+
+interface Props {
+  /** 11-character YouTube video ID. */
+  id: string;
+  /** Video title, used for accessibility. */
+  title: string;
+  poster: ImageMetadata;
+  posterAlt: string;
+  eager?: boolean;
+}
+
+const { id, title, poster, posterAlt, eager = false } = Astro.props;
+const watchUrl = `https://www.youtube.com/watch?v=${id}`;
+const qr = await qrSvg(watchUrl);
+---
+
+<div
+  class="relative aspect-video overflow-hidden rounded-md border border-border bg-surface print:mx-auto print:max-h-[70mm] print:w-auto"
+  data-video={id}
+  data-video-title={title}
+>
+  <a
+    href={watchUrl}
+    class="group block h-full w-full"
+    aria-label={`${t("video.play")}: ${title}`}
+  >
+    <Image
+      src={poster}
+      alt={posterAlt}
+      widths={[480, 800, 1200]}
+      sizes="(min-width: 1152px) 1104px, 100vw"
+      loading={eager ? "eager" : "lazy"}
+      class="h-full w-full object-cover"
+    />
+    <span
+      class="absolute inset-0 flex items-center justify-center bg-black/20 transition-colors group-hover:bg-black/30 print:hidden"
+      aria-hidden="true"
+    >
+      <span
+        class="flex size-16 items-center justify-center rounded-full bg-accent text-accent-fg shadow-lg transition-transform group-hover:scale-105 sm:size-20"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          class="ml-1 size-7 sm:size-9"
+          fill="currentColor"
+        >
+          <path d="M8 5v14l11-7z"></path>
+        </svg>
+      </span>
+    </span>
+  </a>
+</div>
+<div class="mt-3 hidden items-center gap-3 text-[9pt] print:flex">
+  <span class="block size-[22mm] shrink-0" set:html={qr} />
+  <span>
+    <span class="block font-semibold">{t("video.scanToWatch")}</span>
+    <span class="block break-all">{watchUrl}</span>
+  </span>
+</div>
+
+<script>
+  for (const box of document.querySelectorAll<HTMLElement>("[data-video]")) {
+    const link = box.querySelector("a");
+    link?.addEventListener("click", (event) => {
+      event.preventDefault();
+      const iframe = document.createElement("iframe");
+      iframe.src = `https://www.youtube-nocookie.com/embed/${box.dataset["video"]}?autoplay=1`;
+      iframe.title = box.dataset["videoTitle"] ?? "";
+      iframe.allow =
+        "autoplay; encrypted-media; picture-in-picture; fullscreen";
+      iframe.allowFullscreen = true;
+      iframe.className = "absolute inset-0 h-full w-full";
+      box.replaceChildren(iframe);
+      iframe.focus();
+    });
+  }
+</script>

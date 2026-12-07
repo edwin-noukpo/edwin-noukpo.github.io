@@ -1,0 +1,15 @@
+---
+/**
+ * Skill label (spec §6.2), coloured by skill family (src/data/taxonomy.ts).
+ * Values come from the central list, so spelling stays consistent.
+ */
+import { skillColor, type Skill } from "../../data/taxonomy";
+
+interface Props {
+  skill: Skill;
+}
+
+const { skill } = Astro.props;
+---
+
+<span class="tag" style={`--tag: ${skillColor(skill)}`}>{skill}</span>

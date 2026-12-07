@@ -1,0 +1,375 @@
+@import "tailwindcss";
+
+/* Dark mode is driven by the data-theme attribute set by the inline theme script. */
+/* The site is dark only; `dark:` utilities always apply. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ---------------------------------------------------------------------------
+ * Design tokens — "engineering dashboard" identity, dark only (2026-12).
+ * Components use the Tailwind utilities generated from @theme below
+ * (bg-bg, bg-surface, text-fg, text-accent, border-border...). Contrast on
+ * the page background and on panels is ≥ 5.7:1 for every text colour.
+ * - accent: electric blue for links, buttons, active states, focus
+ * - seal:   cyan, for small labels and metadata
+ * - copper: (name kept) decorative blue for lines and glows, never text
+ * Printing switches to light tokens (see the print section).
+ * ------------------------------------------------------------------------ */
+:root {
+  color-scheme: dark;
+  --c-bg: #0a0f15;
+  --c-surface: #111820; /* panels, cards, project visuals */
+  --c-surface-2: #17212c; /* raised elements inside panels */
+  --c-fg: #e3eaf1;
+  --c-muted: #8e9aac;
+  --c-border: #1c2a38;
+  --c-accent: #5b9dff;
+  --c-accent-fg: #0a0f15;
+  --c-copper: #2f6bff;
+  --c-seal: #5ccfe6;
+}
+
+@theme inline {
+  --color-bg: var(--c-bg);
+  --color-surface: var(--c-surface);
+  --color-surface-2: var(--c-surface-2);
+  --color-fg: var(--c-fg);
+  --color-muted: var(--c-muted);
+  --color-border: var(--c-border);
+  --color-accent: var(--c-accent);
+  --color-accent-fg: var(--c-accent-fg);
+  --color-copper: var(--c-copper);
+  --color-seal: var(--c-seal);
+
+  /* Variables provided by the Astro Fonts API (see astro.config.mjs). */
+  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, "SFMono-Regular", monospace;
+}
+
+@theme {
+  /* ~70 characters reading width for prose. */
+  --container-prose: 70ch;
+  /* One easing curve for every movement: starts fast, settles slowly
+     ("expo-out"). Generates the `ease-out-expo` utility. */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html {
+    @apply bg-bg font-sans text-fg antialiased;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    @apply min-h-dvh overflow-x-hidden;
+    /* Faint blue glow in the top-right corner. */
+    background:
+      radial-gradient(
+          ellipse at 90% 0,
+          color-mix(in oklab, var(--c-copper) 12%, transparent),
+          transparent 42%
+        )
+        no-repeat,
+      var(--c-bg);
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-semibold tracking-tight text-balance;
+  }
+
+  :focus-visible {
+    @apply rounded-sm outline-2 outline-offset-2 outline-accent;
+  }
+
+  ::selection {
+    @apply bg-accent text-accent-fg;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Dashboard building blocks.
+ * ------------------------------------------------------------------------ */
+/* Panel: the base surface of cards and blocks. */
+@utility panel {
+  @apply rounded-lg border border-border bg-surface;
+}
+
+/* Interactive panel: lifts 3 px, border lights up. */
+@utility panel-link {
+  @apply panel transition-[translate,border-color,box-shadow] duration-200 ease-out-expo hover:-translate-y-[3px] hover:border-accent/55 hover:shadow-[0_12px_32px_rgba(0,0,0,0.3)] motion-reduce:hover:translate-y-0;
+}
+
+/* Small monospace label with a glowing dot. */
+@utility kicker {
+  @apply inline-flex items-center gap-2 font-mono text-[11px] font-semibold tracking-[0.12em] text-seal uppercase;
+  &::before {
+    content: "";
+    @apply size-1.5 rounded-full bg-accent shadow-[0_0_8px_var(--c-accent)];
+  }
+}
+
+/* Metadata line: tiny monospace caps. */
+@utility meta {
+  @apply font-mono text-[10px] font-semibold tracking-[0.08em] text-seal uppercase;
+}
+
+/* Coloured skill tag; colour from --tag. */
+@utility tag {
+  color: var(--tag, var(--c-muted));
+  background: color-mix(in oklab, var(--tag, var(--c-muted)) 9%, transparent);
+  border: 1px solid
+    color-mix(in oklab, var(--tag, var(--c-muted)) 30%, transparent);
+  @apply inline-block rounded px-1.5 py-0.5 font-mono text-[10px] leading-snug font-semibold;
+}
+
+/* Buttons. */
+@utility btn-primary {
+  @apply inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2.5 font-mono text-xs font-semibold tracking-wide text-accent-fg uppercase shadow-[0_6px_20px_color-mix(in_oklab,var(--c-accent)_25%,transparent)] transition-[filter,translate] duration-200 hover:-translate-y-px hover:brightness-110;
+}
+@utility btn-secondary {
+  @apply inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-4 py-2.5 font-mono text-xs font-semibold tracking-wide uppercase transition-colors duration-200 hover:border-accent/55 hover:text-accent;
+}
+
+/* Corner arrow, revealed on hover of a .group card. */
+@utility card-arrow {
+  @apply absolute right-3.5 bottom-3 translate-x-[-4px] translate-y-[4px] text-accent opacity-0 transition-[opacity,translate] duration-200 group-hover:translate-0 group-hover:opacity-100;
+}
+
+/* ---------------------------------------------------------------------------
+ * Long-form text written in MDX (project pages, journal entries).
+ * Hand-written instead of a typography plugin (no extra dependency).
+ * ------------------------------------------------------------------------ */
+@layer components {
+  .prose {
+    @apply max-w-prose leading-relaxed;
+
+    & :where(h2) {
+      @apply mt-12 mb-4 border-t border-border pt-8 text-xl;
+    }
+    & :where(h3) {
+      @apply mt-8 mb-3 text-lg;
+    }
+    & :where(p) {
+      @apply my-4;
+    }
+    & :where(ul, ol) {
+      @apply my-4 space-y-2 pl-6;
+    }
+    & :where(ul) {
+      @apply list-disc marker:text-copper;
+    }
+    & :where(ol) {
+      @apply list-decimal marker:text-muted;
+    }
+    & :where(strong) {
+      @apply font-semibold text-fg;
+    }
+    & :where(a) {
+      @apply text-accent underline decoration-1 underline-offset-2 hover:decoration-2;
+    }
+    & :where(:not(pre) > code) {
+      @apply rounded-sm bg-surface px-1 py-0.5 font-mono text-[0.9em];
+    }
+    & :where(blockquote) {
+      @apply my-6 border-l-2 border-copper pl-4 text-muted;
+    }
+    & :where(hr) {
+      @apply my-10 border-border;
+    }
+    & :where(table) {
+      @apply my-6 w-full text-sm;
+    }
+    & :where(th, td) {
+      @apply border-b border-border py-2 pr-4 text-left align-top;
+    }
+
+    /* Journal: a section left empty (heading followed by another heading,
+       or last element) is not displayed. Empty sections are allowed. */
+    &:where(.journal-body) :where(h2:has(+ h2), h2:last-child) {
+      @apply hidden;
+    }
+
+    /* "Technical deep dive": collapsible, collapsed by default. */
+    & :where(details) {
+      @apply my-10 rounded-md border border-border bg-surface px-4 py-3;
+    }
+    & :where(summary) {
+      @apply cursor-pointer text-lg font-semibold;
+    }
+    & :where(details[open] > summary) {
+      @apply mb-4;
+    }
+  }
+}
+
+/* Diagram viewer (Diagram.astro): fullscreen fills the screen; printing
+   always shows the whole diagram, whatever the current zoom. */
+[data-diagram]:fullscreen {
+  @apply m-0 flex flex-col bg-surface p-4;
+
+  & .diagram-frame {
+    @apply flex-1;
+  }
+  & .diagram-viewport {
+    @apply h-full max-h-none;
+    aspect-ratio: auto !important;
+  }
+}
+
+@media print {
+  [data-diagram-content] {
+    transform: none !important;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Print (spec §9): A4, light colours on white paper, one project per page,
+ * no navigation, no deep dive, link URLs written out.
+ * ------------------------------------------------------------------------ */
+@page {
+  size: A4;
+  margin: 12mm 14mm;
+}
+
+@media print {
+  :root,
+  [data-theme="dark"] {
+    color-scheme: light;
+    --c-bg: #ffffff;
+    --c-surface: #ffffff;
+    --c-fg: #1c1915;
+    --c-muted: #4f483d;
+    --c-border: #e2dacb;
+    --c-accent: #8e5a30;
+    --c-accent-fg: #ffffff;
+    --c-seal: #0b5c4e;
+  }
+
+  html {
+    font-size: 10pt;
+  }
+
+  body > header,
+  body > footer,
+  body > a[href="#main"] {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+  }
+
+  main {
+    padding: 0 !important;
+    max-width: none !important;
+  }
+
+  .prose {
+    max-width: none;
+    line-height: 1.4;
+
+    & :where(h2) {
+      margin: 10pt 0 4pt;
+      font-size: 13pt;
+      break-after: avoid;
+    }
+    & :where(p, ul, ol) {
+      margin: 3pt 0;
+    }
+    & :where(li) {
+      margin: 0;
+    }
+    /* The technical deep dive stays online only. */
+    & :where(details) {
+      display: none;
+    }
+  }
+
+  .print-links a::after {
+    content: " — " attr(href);
+    font-family: var(--font-mono);
+    font-size: 8pt;
+    color: var(--c-muted);
+    word-break: break-all;
+  }
+
+  figure,
+  [data-diagram],
+  .project-gallery {
+    break-inside: avoid;
+  }
+
+  figure {
+    margin: 6pt 0 !important;
+  }
+
+  /* Compact visuals so a project fits on one A4 page. */
+  figure img,
+  figure svg {
+    max-height: 55mm;
+    width: auto !important;
+    margin-inline: auto;
+  }
+
+  [data-diagram] .diagram-viewport {
+    max-height: 80mm;
+  }
+
+  .print-break {
+    break-before: page;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Motion: short distances, long durations, one easing curve, small stagger.
+ * Everything below is cancelled by prefers-reduced-motion and in print.
+ * ------------------------------------------------------------------------ */
+
+/* Scroll reveal (src/scripts/reveal.ts): only elements still below the
+   fold when the page loads get .reveal-pending, so nothing already visible
+   is ever hidden (no delay on the LCP). */
+.reveal-pending {
+  opacity: 0;
+  translate: 0 24px;
+}
+/* Applied only while revealing, so it never overrides hover transitions. */
+.revealing {
+  transition:
+    opacity 0.9s var(--ease-out-expo),
+    translate 0.9s var(--ease-out-expo);
+  transition-delay: calc(var(--reveal-index, 0) * 90ms);
+}
+
+/* Home hero: text rises in on load (never the photo, LCP-safe). */
+@keyframes intro-rise {
+  from {
+    opacity: 0;
+    translate: 0 16px;
+  }
+}
+.intro {
+  animation: intro-rise 0.8s var(--ease-out-expo) both;
+  animation-delay: calc(var(--intro-index, 0) * 80ms);
+}
+
+@media print {
+  .reveal-pending,
+  .intro {
+    opacity: 1 !important;
+    translate: none !important;
+    animation: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}

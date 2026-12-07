@@ -1,0 +1,85 @@
+---
+/**
+ * All projects (spec §5.2): card grid (1 / 2 / 3 columns), filters by
+ * category (multiple), type (Solo / Team) and status. Filters work without
+ * reloading and are reflected in the URL (?category=robotics,control).
+ * Without JavaScript the filters stay hidden and every project is visible.
+ */
+import FilterForm, {
+  type FilterGroup,
+} from "../../components/FilterForm.astro";
+import ProjectCard from "../../components/projects/ProjectCard.astro";
+import SectionHeading from "../../components/SectionHeading.astro";
+import { categories } from "../../data/taxonomy";
+import { t } from "../../i18n/ui";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getProjects } from "../../lib/content";
+
+const projects = await getProjects();
+
+const groups: FilterGroup[] = [
+  {
+    name: "category",
+    legend: t("projects.filter.category"),
+    options: Object.entries(categories).map(([value, label]) => ({
+      value,
+      label,
+    })),
+  },
+  {
+    name: "type",
+    legend: t("projects.filter.type"),
+    options: [
+      { value: "solo", label: t("project.solo") },
+      { value: "team", label: t("project.team") },
+    ],
+  },
+  {
+    name: "status",
+    legend: t("projects.filter.status"),
+    options: [
+      { value: "completed", label: t("project.completed") },
+      { value: "in-progress", label: t("project.inProgress") },
+    ],
+  },
+];
+---
+
+<BaseLayout title={t("projects.title")} description={t("projects.description")}>
+  <SectionHeading
+    level="h1"
+    kicker={t("projects.kicker")}
+    title={t("projects.title")}
+    description={t("projects.description")}
+  />
+
+  {
+    projects.length === 0 ? (
+      <p class="mt-8 text-muted">{t("projects.none")}</p>
+    ) : (
+      <>
+        <FilterForm
+          label={t("projects.filters")}
+          groups={groups}
+          total={projects.length}
+          countOne={t("projects.count.one")}
+          countOther={t("projects.count.other")}
+        />
+
+        <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {projects.map((project) => (
+            <ProjectCard project={project} />
+          ))}
+        </div>
+        <p class="mt-8 text-muted" data-empty hidden>
+          {t("projects.empty")}
+        </p>
+      </>
+    )
+  }
+</BaseLayout>
+
+<script>
+  import { initFilters } from "../../scripts/filters";
+  initFilters();
+</script>

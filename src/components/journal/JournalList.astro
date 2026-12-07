@@ -1,0 +1,63 @@
+---
+/**
+ * Compact list of journal entries: number, date, title, related project
+ * (spec §5.4). Used on /journal, the home page and project pages.
+ * A link to a project is only shown if that project is published.
+ */
+import type { JournalEntry } from "../../lib/content";
+import { getProjects } from "../../lib/content";
+import { formatDate, isoDate } from "../../utils/date";
+import { url } from "../../utils/url";
+
+interface Props {
+  items: { entry: JournalEntry; number: number }[];
+  /** Hide the project column (e.g. on the project's own page). */
+  showProject?: boolean;
+  headingLevel?: "h2" | "h3";
+}
+
+const { items, showProject = true, headingLevel = "h2" } = Astro.props;
+const Heading = headingLevel;
+const projects = new Map((await getProjects()).map((p) => [p.id, p]));
+---
+
+<ol class="grid gap-3">
+  {
+    items.map(({ entry, number }) => {
+      const project = entry.data.project
+        ? projects.get(entry.data.project.id)
+        : undefined;
+      return (
+        <li
+          class="group relative flex panel-link flex-col gap-1.5 px-5 py-4 sm:flex-row sm:items-center sm:gap-6"
+          data-reveal
+        >
+          <p class="flex shrink-0 gap-3 meta sm:w-36">
+            <span class="text-accent">#{number}</span>
+            <time datetime={isoDate(entry.data.date)} class="text-muted">
+              {formatDate(entry.data.date)}
+            </time>
+          </p>
+          <div class="min-w-0 flex-1 pr-6">
+            <Heading class="text-base leading-snug">
+              <a
+                href={url(`journal/${entry.id}/`)}
+                class="transition-colors group-hover:text-accent after:absolute after:inset-0"
+              >
+                {entry.data.title}
+              </a>
+            </Heading>
+            {showProject && project && (
+              <p class="mt-1 font-mono text-[11px] text-muted">
+                {project.data.title}
+              </p>
+            )}
+          </div>
+          <span class="card-arrow" aria-hidden="true">
+            ↗
+          </span>
+        </li>
+      );
+    })
+  }
+</ol>

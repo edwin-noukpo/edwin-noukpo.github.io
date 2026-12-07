@@ -1,0 +1,65 @@
+---
+import { site } from "../config/site";
+import { t } from "../i18n/ui";
+import { getJournalEntries } from "../lib/content";
+import { isActive, url } from "../utils/url";
+
+// The Journal link only appears once at least one entry is published
+// (drafts count in `pnpm dev` only), so no empty page is advertised.
+const hasJournal = (await getJournalEntries()).length > 0;
+
+const nav = [
+  { href: url("projects/"), label: t("nav.projects") },
+  ...(hasJournal ? [{ href: url("journal/"), label: t("nav.journal") }] : []),
+  { href: url("about/"), label: t("nav.about") },
+  ...(site.cvs[0] ? [{ href: url(site.cvs[0].file), label: t("nav.cv") }] : []),
+];
+
+const currentPath = Astro.url.pathname;
+---
+
+<header class="sticky top-3 z-40 px-3 sm:top-4 sm:px-4 print:hidden">
+  <div
+    class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 rounded-2xl border border-border bg-surface/95 px-4 py-1.5 shadow-[0_12px_32px_rgba(0,0,0,0.35)] sm:flex-nowrap sm:px-5"
+  >
+    <a
+      href={url()}
+      class="flex items-center gap-2.5 py-2 font-mono text-sm font-semibold tracking-tight transition-colors hover:text-accent"
+    >
+      <span
+        class="inline-flex size-7 items-center justify-center rounded-md border border-accent/40 bg-accent/10 text-xs text-accent"
+        aria-hidden="true">{site.shortName.charAt(0)}</span
+      >
+      {site.shortName}
+    </a>
+
+    <nav
+      aria-label={t("nav.label")}
+      class="-mx-1 w-full pb-1.5 sm:mx-0 sm:w-auto sm:pb-0"
+    >
+      <ul class="flex items-center gap-1 font-mono text-xs">
+        {
+          nav.map(({ href, label }) => {
+            const active = isActive(currentPath, href);
+            return (
+              <li>
+                <a
+                  href={href}
+                  aria-current={active ? "page" : undefined}
+                  class:list={[
+                    "block rounded-lg px-3 py-2 tracking-wide uppercase transition-colors",
+                    active
+                      ? "bg-accent/15 text-accent"
+                      : "text-muted hover:bg-accent/10 hover:text-fg",
+                  ]}
+                >
+                  {label}
+                </a>
+              </li>
+            );
+          })
+        }
+      </ul>
+    </nav>
+  </div>
+</header>

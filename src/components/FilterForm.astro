@@ -1,0 +1,66 @@
+---
+/**
+ * Filter chips for a list page (/projects, /experience). Hidden until the
+ * filter script runs, so without JavaScript every item stays visible.
+ * Behaviour: src/scripts/filters.ts (include it once on the page).
+ */
+import { t } from "../i18n/ui";
+
+export interface FilterGroup {
+  /** URL parameter and data-filter-<name> attribute on items. */
+  name: string;
+  legend: string;
+  options: { value: string; label: string }[];
+}
+
+interface Props {
+  label: string;
+  groups: FilterGroup[];
+  total: number;
+  /** Count labels; "{n}" is replaced by the number of visible items. */
+  countOne: string;
+  countOther: string;
+}
+
+const { label, groups, total, countOne, countOther } = Astro.props;
+const initialCount =
+  total === 1 ? countOne : countOther.replace("{n}", String(total));
+---
+
+<form
+  class="space-y-3 panel p-4"
+  aria-label={label}
+  data-filters
+  data-count-one={countOne}
+  data-count-other={countOther}
+  hidden
+>
+  {
+    groups.map((group) => (
+      <fieldset class="flex flex-wrap items-center gap-2">
+        <legend class="mb-2 w-full meta sm:float-left sm:mr-3 sm:mb-0 sm:w-24 sm:pt-1.5">
+          {group.legend}
+        </legend>
+        {group.options.map((option) => (
+          <label class="cursor-pointer">
+            <input
+              type="checkbox"
+              name={group.name}
+              value={option.value}
+              class="peer sr-only"
+            />
+            <span class="inline-block rounded-md border border-border bg-surface px-2.5 py-1.5 font-mono text-[11px] font-semibold tracking-wide uppercase transition-colors peer-checked:border-accent/60 peer-checked:bg-accent/15 peer-checked:text-accent peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent hover:border-accent/55">
+              {option.label}
+            </span>
+          </label>
+        ))}
+      </fieldset>
+    ))
+  }
+  <div class="flex flex-wrap items-center gap-4 pt-2 font-mono text-sm">
+    <p class="text-muted" aria-live="polite" data-count>{initialCount}</p>
+    <button type="reset" class="text-accent hover:underline">
+      {t("filters.reset")}
+    </button>
+  </div>
+</form>
