@@ -18,7 +18,7 @@ export const site = {
     email: "", // TODO: public email, if any (hidden while empty)
     github: "https://github.com/edwin-noukpo",
     source: "", // TODO: URL of this site's repository, once it exists
-    linkedin: "", // TODO: full LinkedIn profile URL (no invented link: it could point to a real person)
+    linkedin: "https://www.linkedin.com/in/diren-noukpo-50b804324/",
     youtube: "https://www.youtube.com/@dirennoukpo",
     cv: "", // unused while cvs is empty; the header "CV" link uses cvs[0]
   },
