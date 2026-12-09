@@ -11,7 +11,8 @@ export const site = {
   /** Professional title under the name in the hero. */
   title: "Robotics & Mechatronics Engineer",
   /** One sentence about what you build (hero + default meta description). */
-  tagline: "", // TODO: one sentence, validated by Diren (hidden while empty)
+  tagline:
+    "I build the software that makes robots move: from C++ hardware drivers to ROS 2 and AI running on real robots.",
   /** Language of the content (see src/i18n). */
   locale: "en",
   links: {
