@@ -39,8 +39,8 @@ export const services: Service[] = [
   {
     title: "AI for robotics",
     description:
-      "Robots that learn their behaviour, for example legged locomotion trained with reinforcement learning.",
-    examples: ["Reinforcement learning", "Locomotion"],
+      "Trained AI models running on real robots: ONNX policy inference integrated into ROS 2 and deployed on embedded boards.",
+    examples: ["ONNX inference", "ROS 2 integration", "Jetson · Raspberry Pi"],
   },
   {
     title: "Robotics training & workshops",
