@@ -8,6 +8,7 @@ import { defineConfig, envField, fontProviders } from "astro/config";
 import rehypeKatex from "rehype-katex";
 import remarkMath from "remark-math";
 import { readdirSync, readFileSync } from "node:fs";
+import { servicesReady } from "./src/data/services.ts";
 
 // True when at least one journal entry is published (not a draft, not
 // a `_` template). Otherwise the empty /journal/ page stays out of the
@@ -67,6 +68,8 @@ export default defineConfig({
       filter: (page) => {
         const path = new URL(page).pathname;
         if (/\/print\/?$/.test(path)) return false;
+        // /services/ stays out until the offer is ready (src/data/services.ts).
+        if (!servicesReady && /\/services\/?$/.test(path)) return false;
         return hasPublishedJournal || !/\/journal\/?$/.test(path);
       },
     }),

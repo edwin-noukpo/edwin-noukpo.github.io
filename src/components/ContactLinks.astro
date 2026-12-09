@@ -4,6 +4,7 @@
  * src/config/site.ts are shown.
  */
 import { site } from "../config/site";
+import { whatsappDigits, whatsappLink } from "../data/services";
 import { t } from "../i18n/ui";
 import { url } from "../utils/url";
 
@@ -13,6 +14,14 @@ const github: string = site.links.github;
 const linkedin: string = site.links.linkedin;
 const youtube: string = site.links.youtube;
 const secondary: Link[] = [
+  ...(whatsappDigits
+    ? [
+        {
+          label: t("contact.whatsapp"),
+          href: whatsappLink(t("contact.whatsappMessage")),
+        },
+      ]
+    : []),
   ...(email ? [{ label: t("contact.email"), href: `mailto:${email}` }] : []),
   ...(github ? [{ label: t("contact.github"), href: github }] : []),
   ...(linkedin ? [{ label: t("contact.linkedin"), href: linkedin }] : []),

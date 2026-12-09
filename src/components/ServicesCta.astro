@@ -1,0 +1,37 @@
+---
+/**
+ * "Start a project" buttons: WhatsApp (pre-filled message) and email.
+ * Only the channels filled in src/config/site.ts are shown.
+ */
+import { site } from "../config/site";
+import { whatsappDigits, whatsappLink } from "../data/services";
+import { t } from "../i18n/ui";
+---
+
+<ul class="flex flex-wrap items-center gap-2.5">
+  {
+    whatsappDigits && (
+      <li>
+        <a
+          href={whatsappLink(t("contact.whatsappMessage"))}
+          class="btn-primary"
+          rel="noopener"
+        >
+          {t("services.contact.whatsapp")}
+        </a>
+      </li>
+    )
+  }
+  {
+    site.links.email && (
+      <li>
+        <a
+          href={`mailto:${site.links.email}`}
+          class:list={[whatsappDigits ? "btn-secondary" : "btn-primary"]}
+        >
+          {t("services.contact.email")}
+        </a>
+      </li>
+    )
+  }
+</ul>

@@ -8,6 +8,7 @@ import { STRICT_CONTENT } from "astro:env/server";
 import { site } from "../config/site";
 import { inventedFields } from "../data/invented";
 import { profile } from "../data/profile";
+import { services } from "../data/services";
 
 let done = false;
 
@@ -22,6 +23,8 @@ export function checkProfile(): void {
     isTodo(site.shortName) && "nom court (site.ts → shortName)",
     isTodo(site.tagline) && "phrase d'accroche (site.ts → tagline)",
     isTodo(site.links.email) && "email (site.ts → links.email)",
+    isTodo(site.links.whatsapp) && "WhatsApp (site.ts → links.whatsapp)",
+    services.length === 0 && "services freelance (services.ts → services)",
     isTodo(site.links.linkedin) && "LinkedIn (site.ts → links.linkedin)",
     !profile.photo && "photo (profile.ts → photo)",
     profile.photo && isTodo(profile.photoAlt) && "texte alternatif de la photo",

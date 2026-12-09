@@ -15,7 +15,9 @@ export const site = {
   /** Language of the content (see src/i18n). */
   locale: "en",
   links: {
-    email: "", // TODO: public email, if any (hidden while empty)
+    email: "noukpodiren@gmail.com",
+    /** International format, e.g. "+229 01 23 45 67 89" (hidden while empty). */
+    whatsapp: "+229 01 57 17 24 15",
     github: "https://github.com/edwin-noukpo",
     source: "", // TODO: URL of this site's repository, once it exists
     linkedin: "https://www.linkedin.com/in/diren-noukpo-50b804324/",

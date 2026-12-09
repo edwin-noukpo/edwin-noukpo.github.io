@@ -1,5 +1,6 @@
 ---
 import { site } from "../config/site";
+import { whatsappDigits, whatsappLink } from "../data/services";
 import { t } from "../i18n/ui";
 
 const year = new Date().getFullYear();
@@ -46,6 +47,18 @@ const year = new Date().getFullYear();
               class="transition-colors hover:text-accent"
             >
               YouTube
+            </a>
+          </li>
+        )
+      }
+      {
+        whatsappDigits && (
+          <li>
+            <a
+              href={whatsappLink(t("contact.whatsappMessage"))}
+              class="transition-colors hover:text-accent"
+            >
+              WhatsApp
             </a>
           </li>
         )

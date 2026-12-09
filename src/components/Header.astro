@@ -1,6 +1,7 @@
 ---
 import { site } from "../config/site";
 import { t } from "../i18n/ui";
+import { servicesReady } from "../data/services";
 import { getJournalEntries } from "../lib/content";
 import { isActive, url } from "../utils/url";
 
@@ -10,6 +11,9 @@ const hasJournal = (await getJournalEntries()).length > 0;
 
 const nav = [
   { href: url("projects/"), label: t("nav.projects") },
+  ...(servicesReady
+    ? [{ href: url("services/"), label: t("nav.services") }]
+    : []),
   ...(hasJournal ? [{ href: url("journal/"), label: t("nav.journal") }] : []),
   { href: url("about/"), label: t("nav.about") },
   ...(site.cvs[0] ? [{ href: url(site.cvs[0].file), label: t("nav.cv") }] : []),
