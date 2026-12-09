@@ -29,5 +29,18 @@ export const profile = {
   ],
 
   /** Education, most recent first. Experience comes from src/content/experience. */
-  education: [] as { title: string; school: string; period: string }[], // TODO: real entries (section hidden while empty)
+  // Sources: Epitech semester reports (S1–S6) and Diren's LinkedIn
+  // (degree title); master start date given by Diren on 2026-12-09.
+  education: [
+    {
+      title: "Master cycle — starting January 2027",
+      school: "Epitech Bénin",
+      period: "2027 –",
+    },
+    {
+      title: "Bachelor of Engineering, Computer Engineering — 180/180 credits",
+      school: "Epitech Bénin",
+      period: "2023 – 2026",
+    },
+  ] as { title: string; school: string; period: string }[],
 };
